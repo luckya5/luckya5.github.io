@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自媒体创业进度跟踪</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+        
+        .day-counter {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: #667eea;
+        }
+        
+        /* 每日任务样式 */
+        .daily-tasks {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .task-item {
+            flex: 1;
+            min-width: 250px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .task-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        
+        .task-label {
+            font-size: 16px;
+            flex: 1;
+        }
+        
+        .calendar-container {
+            margin-top: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #eee;
+        }
+        
+        .calendar-day.completed {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .calendar-day:hover {
+            transform: scale(1.05);
+        }
+        
+        .calendar-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .calendar-header span {
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        /* 目标跟踪样式 */
+        .progress-tracking {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .track-item {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .track-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2d3748;
+            font-weight: bold;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+        
+        /* 初始日期设置 */
+        .init-date {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 1px solid #eee;
+        }
+        
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.2s;
+            margin-left: 10px;
+        }
+        
+        .btn:hover {
+            background: #5a67d8;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .daily-tasks, .progress-tracking {
+                flex-direction: column;
+            }
+            
+            .task-item, .track-item {
+                min-width: 100%;
+            }
+            
+            .calendar-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .calendar-header {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部：创业天数显示 -->
+        <div class="header">
+            <div class="day-counter" id="dayCounter">今天是自媒体创业的第 0 天</div>
+            <h1>自媒体创业进度跟踪</h1>
+        </div>
+
+        <!-- 第一部分：每日计划 -->
+        <div class="section">
+            <div class="section-title">📅 每日任务计划</div>
+            <div class="daily-tasks">
+                <div class="task-item">
+                    <input type="checkbox" class="task-checkbox" id="task1">
+                    <label for="task1" class="task-label">早上7点前起床</label>
+                </div>
+                <div class="task-item">
+                    <input type="checkbox" class="task-checkbox" id="task2">
+                    <label for="task2" class="task-label">认真吃早饭</label>
+                </div>
+                <div class="task-item">
+                    <input type="checkbox" class="task-checkbox" id="task3">
+                    <label for="task3" class="task-label" id="task3Label">波比跳 0 个</label>
+                </div>
+                <div class="task-item">
+                    <input type="checkbox" class="task-checkbox" id="task4">
+                    <label for="task4" class="task-label" id="task4Label">哑铃 0 个</label>
+                </div>
+                <div class="task-item">
+                    <input type="checkbox" class="task-checkbox" id="task5">
+                    <label for="task5" class="task-label">完成一个自媒体作品</label>
+                </div>
+            </div>
+
+            <!-- 日历完成状态 -->
+            <div class="calendar-container">
+                <h3>任务完成日历</h3>
+                <div class="calendar-header">
+                    <span>一</span>
+                    <span>二</span>
+                    <span>三</span>
+                    <span>四</span>
+                    <span>五</span>
+                    <span>六</span>
+                    <span>日</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- 日历由JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二部分：目标进展跟踪 -->
+        <div class="section">
+            <div class="section-title">📈 目标进展跟踪</div>
+            <div class="progress-tracking">
+                <!-- 粉丝数跟踪 -->
+                <div class="track-item">
+                    <div class="track-title">粉丝数跟踪</div>
+                    <div class="input-group">
+                        <label class="input-label">当前粉丝数</label>
+                        <input type="number" class="form-input" id="currentFans" placeholder="输入当前粉丝数">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">目标日期（如：2025-01-30）</label>
+                        <input type="date" class="form-input" id="fansTargetDate">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">目标粉丝数</label>
+                        <input type="number" class="form-input" id="fansTargetValue" placeholder="输入目标粉丝数">
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="fansProgressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="fansCurrentText">0</span>
+                        <span id="fansTargetText">目标：0</span>
+                    </div>
+                </div>
+
+                <!-- 收入跟踪 -->
+                <div class="track-item">
+                    <div class="track-title">收入跟踪（元）</div>
+                    <div class="input-group">
+                        <label class="input-label">当前收入</label>
+                        <input type="number" class="form-input" id="currentIncome" placeholder="输入当前收入">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">目标日期（如：2025-01-30）</label>
+                        <input type="date" class="form-input" id="incomeTargetDate">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">目标收入</label>
+                        <input type="number" class="form-input" id="incomeTargetValue" placeholder="输入目标收入">
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="incomeProgressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="incomeCurrentText">0</span>
+                        <span id="incomeTargetText">目标：0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 初始日期设置 -->
+        <div class="init-date">
+            <label class="input-label">设置创业初始日期：</label>
+            <input type="date" class="form-input" id="startDate" style="width: auto; display: inline-block;">
+            <button class="btn" id="setStartDateBtn">确认设置</button>
+            <button class="btn" id="saveProgressBtn">保存进度</button>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let startDate = null;
+        let currentDay = 0;
+        let completedDays = new Set(); // 存储完成任务的天数
+        let taskCompletion = { // 存储每日任务完成状态
+            task1: false,
+            task2: false,
+            task3: false,
+            task4: false,
+            task5: false
+        };
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 从本地存储加载数据
+            loadData();
+            
+            // 初始化日期选择器为今天
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fansTargetDate').value = today;
+            document.getElementById('incomeTargetDate').value = today;
+            
+            // 更新创业天数
+            updateDayCounter();
+            
+            // 更新任务数量（n = 当前天数）
+            updateTaskNumbers();
+            
+            // 生成日历
+            generateCalendar();
+            
+            // 绑定事件
+            bindEvents();
+            
+            // 更新进度条
+            updateFansProgress();
+            updateIncomeProgress();
+        });
+
+        // 加载本地存储数据
+        function loadData() {
+            const savedStartDate = localStorage.getItem('startDate');
+            if (savedStartDate) {
+                startDate = new Date(savedStartDate);
+                document.getElementById('startDate').value = savedStartDate.split('T')[0];
+            }
+            
+            const savedCompletedDays = localStorage.getItem('completedDays');
+            if (savedCompletedDays) {
+                completedDays = new Set(JSON.parse(savedCompletedDays));
+            }
+            
+            const savedTaskCompletion = localStorage.getItem('taskCompletion');
+            if (savedTaskCompletion) {
+                taskCompletion = JSON.parse(savedTaskCompletion);
+                // 恢复复选框状态
+                for (const [taskId, isCompleted] of Object.entries(taskCompletion)) {
+                    const checkbox = document.getElementById(taskId);
+                    if (checkbox) checkbox.checked = isCompleted;
+                }
+            }
+            
+            // 加载粉丝和收入数据
+            document.getElementById('currentFans').value = localStorage.getItem('currentFans') || '';
+            document.getElementById('fansTargetDate').value = localStorage.getItem('fansTargetDate') || '';
+            document.getElementById('fansTargetValue').value = localStorage.getItem('fansTargetValue') || '';
+            
+            document.getElementById('currentIncome').value = localStorage.getItem('currentIncome') || '';
+            document.getElementById('incomeTargetDate').value = localStorage.getItem('incomeTargetDate') || '';
+            document.getElementById('incomeTargetValue').value = localStorage.getItem('incomeTargetValue') || '';
+        }
+
+        // 保存数据到本地存储
+        function saveData() {
+            if (startDate) {
+                localStorage.setItem('startDate', startDate.toISOString());
+            }
+            localStorage.setItem('completedDays', JSON.stringify(Array.from(completedDays)));
+            localStorage.setItem('taskCompletion', JSON.stringify(taskCompletion));
+            
+            // 保存粉丝和收入数据
+            localStorage.setItem('currentFans', document.getElementById('currentFans').value);
+            localStorage.setItem('fansTargetDate', document.getElementById('fansTargetDate').value);
+            localStorage.setItem('fansTargetValue', document.getElementById('fansTargetValue').value);
+            
+            localStorage.setItem('currentIncome', document.getElementById('currentIncome').value);
+            localStorage.setItem('incomeTargetDate', document.getElementById('incomeTargetDate').value);
+            localStorage.setItem('incomeTargetValue', document.getElementById('incomeTargetValue').value);
+        }
+
+        // 更新创业天数
+        function updateDayCounter() {
+            if (!startDate) {
+                document.getElementById('dayCounter').textContent = '今天是自媒体创业的第 0 天';
+                currentDay = 0;
+                return;
+            }
+            
+            const today = new Date();
+            // 计算两个日期之间的天数差
+            const diffTime = Math.abs(today - startDate);
+            currentDay = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('dayCounter').textContent = `今天是自媒体创业的第 ${currentDay} 天`;
+        }
+
+        // 更新任务数量（波比跳、哑铃数 = 当前天数）
+        function updateTaskNumbers() {
+            document.getElementById('task3Label').textContent = `波比跳 ${currentDay} 个`;
+            document.getElementById('task4Label').textContent = `哑铃 ${currentDay} 个`;
+        }
+
+        // 生成日历
+        function generateCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+            
+            if (!startDate) return;
+            
+            // 生成最近30天的日历
+            const daysToShow = 30;
+            const today = new Date();
+            
+            for (let i = 0; i < daysToShow; i++) {
+                const dayDate = new Date(startDate);
+                dayDate.setDate(startDate.getDate() + i);
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                if (completedDays.has(i + 1)) {
+                    dayElement.classList.add('completed');
+                }
+                
+                dayElement.textContent = i + 1;
+                dayElement.title = `${dayDate.getFullYear()}-${dayDate.getMonth() + 1}-${dayDate.getDate()}`;
+                
+                // 点击日历标记完成/未完成
+                dayElement.addEventListener('click', function() {
+                    const dayNum = i + 1;
+                    if (completedDays.has(dayNum)) {
+                        completedDays.delete(dayNum);
+                        dayElement.classList.remove('completed');
+                    } else {
+                        completedDays.add(dayNum);
+                        dayElement.classList.add('completed');
+                    }
+                    saveData();
+                });
+                
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 设置初始日期
+            document.getElementById('setStartDateBtn').addEventListener('click', function() {
+                const dateValue = document.getElementById('startDate').value;
+                if (dateValue) {
+                    startDate = new Date(dateValue);
+                    updateDayCounter();
+                    updateTaskNumbers();
+                    generateCalendar();
+                    saveData();
+                    alert('初始日期设置成功！');
+                } else {
+                    alert('请选择一个有效的日期！');
+                }
+            });
+
+            // 保存进度按钮
+            document.getElementById('saveProgressBtn').addEventListener('click', function() {
+                // 保存当前任务完成状态
+                taskCompletion.task1 = document.getElementById('task1').checked;
+                taskCompletion.task2 = document.getElementById('task2').checked;
+                taskCompletion.task3 = document.getElementById('task3').checked;
+                taskCompletion.task4 = document.getElementById('task4').checked;
+                taskCompletion.task5 = document.getElementById('task5').checked;
+                
+                // 如果所有任务都完成，标记当天为完成
+                const allCompleted = Object.values(taskCompletion).every(v => v);
+                if (allCompleted && currentDay > 0) {
+                    completedDays.add(currentDay);
+                    generateCalendar(); // 重新生成日历
+                }
+                
+                saveData();
+                updateFansProgress();
+                updateIncomeProgress();
+                alert('进度保存成功！');
+            });
+
+            // 任务复选框变化事件
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    taskCompletion[this.id] = this.checked;
+                });
+            });
+
+            // 粉丝数输入变化
+            document.getElementById('currentFans').addEventListener('input', updateFansProgress);
+            document.getElementById('fansTargetValue').addEventListener('input', updateFansProgress);
+            
+            // 收入输入变化
+            document.getElementById('currentIncome').addEventListener('input', updateIncomeProgress);
+            document.getElementById('incomeTargetValue').addEventListener('input', updateIncomeProgress);
+        }
+
+        // 更新粉丝进度条
+        function updateFansProgress() {
+            const current = parseInt(document.getElementById('currentFans').value) || 0;
+            const target = parseInt(document.getElementById('fansTargetValue').value) || 0;
+            
+            let progress = 0;
+            if (target > 0) {
+                progress = Math.min(100, (current / target) * 100);
+            }
+            
+            document.getElementById('fansProgressBar').style.width = `${progress}%`;
+            document.getElementById('fansCurrentText').textContent = current;
+            document.getElementById('fansTargetText').textContent = `目标：${target}`;
+        }
+
+        // 更新收入进度条
+        function updateIncomeProgress() {
+            const current = parseInt(document.getElementById('currentIncome').value) || 0;
+            const target = parseInt(document.getElementById('incomeTargetValue').value) || 0;
+            
+            let progress = 0;
+            if (target > 0) {
+                progress = Math.min(100, (current / target) * 100);
+            }
+            
+            document.getElementById('incomeProgressBar').style.width = `${progress}%`;
+            document.getElementById('incomeCurrentText').textContent = current;
+            document.getElementById('incomeTargetText').textContent = `目标：${target}`;
+        }
+    </script>
+</body>
+</html>
